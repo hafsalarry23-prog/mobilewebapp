@@ -1,34 +1,42 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { FlatList, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { Ionicons } from "@expo/vector-icons";
+import { Checkbox } from "expo-checkbox";
+
 interface TodoType {
   id: number;
-  name: string;
+  task: string;
   isDone: boolean;
 }
 
 const Index = () => {
   const [todos, setTodos] = useState<TodoType[]>([
-    {
-      id: 1,
-      name: "Create button",
-      isDone: false,
-    },
-    {
-      id: 2,
-      name: "Add functionality",
-      isDone: true,
-    },
+    { id: 1, task: "Buy groceries", isDone: false },
+    { id: 2, task: "Walk the dog", isDone: true },
+    { id: 3, task: "Read a book", isDone: false },
+    { id: 4, task: "Write code", isDone: false },
+    { id: 5, task: "Exercise", isDone: true },
   ]);
 
-  function handleMark(id: number) {
+  const deleteTodo = (id: number) => {
+    const filteredTodos = todos.filter((todo) => todo.id !== id);
+    setTodos(filteredTodos);
+  };
+
+  const doneTodo = (id: number) => {
     setTodos((prev) =>
       prev.map((todo) =>
-        todo.id === id ? { ...todo, isDone: !todo.isDone } : todo
+        todo.id === id
+          ? {
+              ...todo,
+              isDone: !todo.isDone,
+            }
+          : todo
       )
     );
-  }
+  };
 
   return (
     <SafeAreaView
@@ -39,50 +47,82 @@ const Index = () => {
         marginLeft: 20,
       }}
     >
+      <View
+        style={{
+          justifyContent: "center",
+          alignItems: "center",
+          marginBottom: 10,
+        }}
+      >
+        <Text
+          style={{
+            fontSize: 40,
+            padding: 10,
+            fontWeight: "bold",
+          }}
+        >
+          Todo App
+        </Text>
+      </View>
+
       <FlatList
         data={todos}
+        keyExtractor={(item) => item.id.toString()}
         renderItem={({ item }) => (
           <View
             style={{
               flexDirection: "row",
+              justifyContent: "space-between",
               alignItems: "center",
               padding: 16,
+              marginBottom: 20,
               backgroundColor: "#fff",
-              marginBottom: 16,
               borderRadius: 10,
-              justifyContent: "space-between",
+              shadowColor: "#000",
+              shadowOffset: {
+                width: 0,
+                height: 2,
+              },
+              shadowOpacity: 0.25,
+              shadowRadius: 3.84,
+              elevation: 5,
             }}
           >
-            <Text
-              style={[
-                item.isDone
-                  ? {
-                      color: "red",
-                    }
-                  : "",
-                {
-                  fontSize: 25,
-                },
-              ]}
-            >
-              {item.name}
-            </Text>
-            <TouchableOpacity
+            <View
               style={{
-                backgroundColor: "blue",
-                padding: 10,
-                borderRadius: 10,
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 10,
               }}
-              onPress={() => handleMark(item.id)}
             >
+              <Checkbox
+                value={item.isDone}
+                onValueChange={() => doneTodo(item.id)}
+                style={{ width: 24, height: 24 }}
+                color={item.isDone ? "#099" : ""}
+              />
               <Text
-                style={{
-                  fontSize: 50,
-                  color: "white",
-                }}
+                style={[
+                  item.isDone
+                    ? {
+                        textDecorationLine: "line-through",
+                        color: "#033",
+                        fontWeight: "100",
+                      }
+                    : "",
+                  {
+                    fontSize: 16,
+                    fontWeight: "500",
+                  },
+                ]}
               >
-                Mark
+                {item.task}
               </Text>
+            </View>
+
+            <TouchableOpacity onPress={() => deleteTodo(item.id)}>
+              <Ionicons name="trash" size={24} color={"red"} />
             </TouchableOpacity>
           </View>
         )}
