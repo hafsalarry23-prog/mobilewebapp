@@ -40,20 +40,7 @@ type TodoType = {
 };
 
 export default function Index() {
-  const todoList = [
-    { id: 1, task: "Buy groceries", isDone: true },
-    { id: 2, task: "Walk the dog", isDone: true },
-    { id: 3, task: "Read a book", isDone: false },
-    { id: 4, task: "Write code", isDone: true },
-    { id: 5, task: "Exercise", isDone: false },
-    { id: 6, task: "Call a friend", isDone: true },
-    { id: 7, task: "Cook dinner", isDone: false },
-    { id: 8, task: "Clean the house", isDone: true },
-    { id: 9, task: "Pay bills", isDone: false },
-    { id: 10, task: "Plan a trip", isDone: true },
-  ];
-
-  const [todos, setTodos] = useState<TodoType[]>(todoList);
+  const [todos, setTodos] = useState<TodoType[]>([]);
   const [allTodos, setAllTodos] = useState<TodoType[]>([]);
   const [todo, setTodo] = useState("");
   const [searchItem, setSearchItem] = useState("");
@@ -109,6 +96,7 @@ export default function Index() {
         const jsonValue = await AsyncStorage.getItem("todo-key");
         if (jsonValue != null) {
           const parsed = JSON.parse(jsonValue);
+
           setTodos(parsed);
           setAllTodos(parsed);
         }
@@ -152,7 +140,7 @@ export default function Index() {
       {/**header */}
       <Header />
       {/**search */}
-      <SearchBar // search components
+      <SearchBar
         searchItem={searchItem}
         setSearchItem={setSearchItem}
         debouncedSearch={debouncedSearch}
@@ -267,15 +255,13 @@ const TodoItem = ({
   );
 };
 
-const TodoInput = ({
-  todo,
-  setTodo,
-  addTodo,
-}: {
+interface TodoInputProps {
   todo: string;
   setTodo: (todo: string) => void;
   addTodo: () => void;
-}) => {
+}
+
+const TodoInput = ({ todo, setTodo, addTodo }: TodoInputProps) => {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
